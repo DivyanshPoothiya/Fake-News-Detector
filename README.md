@@ -1,56 +1,151 @@
 # Fake News Detector
 
-AI-powered fake news detection using ML + optional LLM explanations through Ollama.
+AI-powered Fake News Detection System using Machine Learning, FastAPI, React, Ollama LLM explanations, and SQLite database integration.
 
-## Project Structure
+---
+
+# Features
+
+- Fake vs Real News Prediction
+- Machine Learning based text classification
+- TF-IDF + Logistic Regression model
+- Real-time prediction API using FastAPI
+- React frontend integration
+- LLM-generated explanations using Ollama
+- Web verification support
+- SQLite database integration
+- Prediction history tracking
+- REST API endpoints
+- Model evaluation metrics
+
+---
+
+# Project Structure
 
 ```text
-Apptad_final_projects/
-|-- frontend/          # React frontend
-|-- backend/           # FastAPI backend
-|-- news_detector/     # Shared ML, data, prediction, and explanation modules
-|-- model/             # Trained ML model and metrics
-|-- data/              # Dataset
-|-- train_model.py     # Model training entrypoint
-`-- README.md
+Fake_News_Detactions-main/
+│
+├── frontend/              # React frontend
+├── backend/               # FastAPI backend
+│   ├── main.py
+│   ├── routes.py
+│   ├── database.py
+│   ├── news.db
+│   ├── models.py
+│   └── middleware.py
+│
+├── news_detector/         # ML prediction & NLP modules
+├── model/                 # Trained ML model files
+├── data/                  # Dataset
+├── train_model.py         # Model training script
+├── requirements.txt
+└── README.md
 ```
 
-## Setup Instructions
+---
 
-### 1. Install Backend Dependencies
+# Technologies Used
+
+## Backend
+- Python
+- FastAPI
+- SQLite
+- Uvicorn
+
+## Frontend
+- React.js
+
+## Machine Learning
+- Scikit-learn
+- Logistic Regression
+- TF-IDF Vectorizer
+- NLP preprocessing
+
+## AI Integration
+- Ollama
+- Mistral LLM
+
+---
+
+# Machine Learning Techniques
+
+- Text Cleaning
+- Stopword Removal
+- TF-IDF Vectorization
+- Unigram & Bigram Analysis
+- Logistic Regression Classification
+
+---
+
+# Model Evaluation Metrics
+
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+
+---
+
+# Setup Instructions
+
+## 1. Clone Repository
+
+```bash
+git clone https://github.com/DivyanshPoothiya/Fake-News-Detector 
+cd Fake-News-Detector
+```
+
+---
+
+## 2. Install Backend Dependencies
 
 ```bash
 cd backend
 pip install -r requirements.txt
 ```
 
-### 2. Train the Model
+---
+
+## 3. Train the Model
 
 ```bash
 python train_model.py
 ```
 
-The training script saves:
+Generated files:
+
 - `model/model.pkl`
+- `model/vectorizer.pkl`
 - `model/metrics.json`
 
-Accuracy is measured on a held-out test split and cross-validation from `data/news.csv`.
-The current dataset is very small, so the API can return `UNCERTAIN` when pasted web text is too short, too unfamiliar, or weakly supported by the training examples. Add more labeled real-world examples to `data/news.csv` and rerun `python train_model.py` to improve predictions.
+---
 
-### 3. Start Backend Server
+## 4. Run Backend Server
 
 ```bash
 cd backend
-python -m uvicorn main:app --reload
+uvicorn main:app --reload
 ```
 
-### 4. Start Ollama (for LLM explanations)
+Backend runs on:
+
+```text
+http://127.0.0.1:8000
+```
+
+---
+
+## 5. Run Ollama (Optional)
+
+For AI-generated explanations:
 
 ```bash
 ollama run mistral
 ```
 
-### 5. Setup Frontend
+---
+
+## 6. Run Frontend
 
 ```bash
 cd frontend
@@ -58,41 +153,73 @@ npm install
 npm start
 ```
 
-## API Endpoints
+Frontend runs on:
 
-- `GET /` - Health check
-- `POST /predict` - Analyze news text
-- `GET /metrics` - Show model evaluation metrics
+```text
+http://localhost:3000
+```
 
+---
 
-## Machine Learning Model
+# SQLite Database Integration
 
-This project uses Logistic Regression for Fake News Detection.
+This project uses SQLite database to store prediction history.
 
-### NLP Techniques Used
+Whenever a user analyzes news using the `/predict` API, the news text and prediction result are automatically stored in the database.
 
-- Text Cleaning
-- Stopword Removal
-- TF-IDF Vectorization
-- Unigram and Bigram Analysis
+---
 
-### Model Evaluation Metrics
+# Database File
 
-- Accuracy
-- Precision
-- Recall
-- F1-Score
+```text
+backend/news.db
+```
 
-### Generated Files
+---
 
-- model.pkl
-- vectorizer.pkl
-- metrics.json
+# Database Table
 
-These files are used by the FastAPI backend for prediction and result analysis.
+## history
 
+| Column | Description |
+|---|---|
+| id | Auto-generated ID |
+| news | User news input |
+| prediction | Prediction result |
 
-### Example Request
+---
+
+# View Prediction History
+
+## API
+
+```text
+http://127.0.0.1:8000/history
+```
+
+---
+
+# SQLite Terminal Command
+
+```bash
+cd backend
+sqlite3 news.db "SELECT * FROM history;"
+```
+
+---
+
+# API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Health check |
+| POST | `/predict` | Analyze news |
+| GET | `/metrics` | Model metrics |
+| GET | `/history` | Prediction history |
+
+---
+
+# Example Request
 
 ```json
 {
@@ -100,36 +227,69 @@ These files are used by the FastAPI backend for prediction and result analysis.
 }
 ```
 
-### Example Response
+---
+
+# Example Response
 
 ```json
 {
-  "label": "UNCERTAIN",
-  "prediction": null,
-  "confidence": 0.84,
-  "model_label": "REAL",
-  "model_confidence": 0.71,
-  "vocabulary_coverage": 0.06,
-  "risk_flags": ["Text is very different from the small training dataset."],
-  "explanation": "The model cannot make a reliable fake/real call..."
+  "label": "REAL",
+  "prediction": 1,
+  "confidence": 0.92
 }
 ```
 
-## Testing
+---
 
-Test with fake news:
+# Test Examples
+
+## Fake News Examples
+
 - "SHOCKING: Secret government conspiracy exposed"
-- "BREAKING: Fake news article claims false facts"
 - "Miracle cure eliminates all diseases overnight"
+- "Aliens control the government"
 
-Test with real news:
+## Real News Examples
+
 - "NASA announces successful space mission to Mars"
 - "Stock market closes at record high"
 
-## Prediction Notes
+---
 
-This project classifies writing patterns, not absolute truth. A fake story written in a formal news style can still look real to a small ML model. For better real-world behavior:
-- grow `data/news.csv` with hundreds or thousands of labeled examples,
-- include full article text, not only short headlines,
-- keep recent web examples in both classes,
-- treat `UNCERTAIN` as a manual fact-check queue.
+# Prediction Notes
+
+This project classifies writing patterns, not absolute truth.
+
+A fake article written professionally may still appear real to a small ML model.
+
+For better real-world performance:
+
+- Increase dataset size
+- Use full news articles
+- Add recent real-world examples
+- Continuously retrain the model
+
+---
+
+# Future Improvements
+
+- User Authentication
+- Cloud Database
+- Live News API Integration
+- Admin Dashboard
+- Data Visualization
+- Export Prediction History
+- Deep Learning Models
+- Docker Deployment
+
+---
+
+# Author
+
+Divyansh P
+
+---
+
+# License
+
+This project is for educational and research purposes.
